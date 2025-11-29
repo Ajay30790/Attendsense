@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Alerts & Notifications</title>
+
+  <style>
+    :root{
+      --accent:#0b6cf0;
+      --danger:#ef4444;
+      --success:#16a34a;
+      --warn:#f59e0b;
+      --muted:#6b7280;
+      --bg:#f7f8ff;
+      --card:#ffffff;
+    }
+
+    *{box-sizing:border-box;font-family:Inter,Arial,Helvetica}
+
+    body{
+      margin:0;
+      background:var(--bg);
+      min-height:100vh;
+      padding:25px;
+    }
+
+    .container{
+      max-width:1000px;
+      margin:0 auto;
+    }
+
+    h1{margin:0 0 10px}
+
+    .card{
+      background:var(--card);
+      padding:18px;
+      border-radius:12px;
+      box-shadow:0 6px 20px rgba(0,0,0,0.08);
+      margin-bottom:20px;
+    }
+
+    .alert{
+      border:1px solid #e3e7ff;
+      padding:14px;
+      border-radius:10px;
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-start;
+      margin-bottom:12px;
+    }
+
+    .alert .left{
+      display:flex;
+      gap:10px;
+    }
+
+    .icon{
+      width:40px;
+      height:40px;
+      border-radius:50%;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:20px;
+      color:#fff;
+    }
+
+    .danger{background:var(--danger)}
+    .success{background:var(--success)}
+    .warn{background:var(--warn)}
+    .info{background:var(--accent)}
+
+    .title{font-weight:600;font-size:15px}
+    .msg{font-size:13px;color:var(--muted)}
+    .time{font-size:12px;color:var(--muted);margin-top:4px}
+
+    button{
+      background:var(--accent);
+      color:#fff;
+      border:0;
+      padding:8px 12px;
+      border-radius:8px;
+      cursor:pointer;
+      font-size:14px;
+    }
+
+    button.clear{
+      background:transparent;
+      border:1px solid rgba(0,0,0,0.1);
+      color:var(--accent);
+      margin-left:8px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header style="display:flex;justify-content:space-between;align-items:center;margin-bottom:15px;">
+    <div>
+      <h1>Alerts & Notifications</h1>
+      <div class="msg">All important attendance alerts for Teacher / HOD / Parent</div>
+    </div>
+    <div>
+      <button id="refresh">Refresh</button>
+      <button class="clear" id="clearAll">Clear All</button>
+    </div>
+  </header>
+
+  <div class="card">
+    <h2 style="margin-top:0">Recent Alerts</h2>
+    <div id="alertsList">
+      <!-- Alerts will be added dynamically -->
+    </div>
+  </div>
+</div>
+
+<script>
+// Sample alerts (in real system from backend WebSocket / API)
+let alerts = [
+  {type:'danger', title:'Student Absent', msg:'Rahul Verma is absent in DS lecture (9 AM).', time:'Just now'},
+  {type:'warn', title:'Low Attendance', msg:'Aman Kumar attendance dropped below 60%.', time:'5 minutes ago'},
+  {type:'success', title:'Leave Approved', msg:'Leave for Neha Patel has been approved.', time:'20 minutes ago'},
+  {type:'info', title:'Scan Completed', msg:'Attendance scanning completed for CSE-A.', time:'1 hour ago'}
+];
+
+function renderAlerts(){
+  const list = document.getElementById('alertsList');
+  list.innerHTML = '';
+
+  if(alerts.length === 0){
+    list.innerHTML = `<div class='msg'>No alerts available.</div>`;
+    return;
+  }
+
+  alerts.forEach((a,i)=>{
+    list.innerHTML += `
+      <div class="alert">
+        <div class="left">
+          <div class="icon ${a.type}">!</div>
+          <div>
+            <div class="title">${a.title}</div>
+            <div class="msg">${a.msg}</div>
+            <div class="time">${a.time}</div>
+          </div>
+        </div>
+        <div>
+          <button onclick="removeAlert(${i})">Dismiss</button>
+        </div>
+      </div>
+    `;
+  });
+}
+
+function removeAlert(i){
+  alerts.splice(i,1);
+  renderAlerts();
+}
+
+document.getElementById('clearAll').addEventListener('click', ()=>{
+  if(confirm('Clear all alerts?')){
+    alerts = [];
+    renderAlerts();
+  }
+});
+
+document.getElementById('refresh').addEventListener('click', ()=>{
+  alert('Refreshing alerts... (demo only)');
+  renderAlerts();
+});
+
+// initial render
+renderAlerts();
+</script>
+
+</body>
+</html>

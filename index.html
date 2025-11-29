@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Real-Time Attendance • Landing</title>
+  <meta name="description" content="Real-Time Student Attendance & Parent Alert System — landing page" />
+  <!-- Link to external CSS (we'll create styles.css next) -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#">AttendSense</a>
+      <nav class="main-nav">
+        <a href="#features">Features</a>
+        <a href="#how">How it Works</a>
+        <a href="#contact">Contact</a>
+        <a class="btn btn-primary" href="login.html">Login</a>
+      </nav>
+      <button class="mobile-toggle" aria-label="Open menu">☰</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- HERO -->
+    <section class="hero" id="home">
+      <div class="container hero-inner">
+        <div class="hero-copy">
+          <h1>Real‑Time Student Attendance & Parent Alerts</h1>
+          <p class="lede">Instantly record attendance using QR / RFID / Face recognition and notify parents the moment students enter or leave campus.</p>
+
+          <div class="cta-row">
+            <a class="btn btn-primary large" href="login.html">Get Started</a>
+            <a class="btn btn-ghost" href="#features">See Features</a>
+          </div>
+
+          <div class="role-choices" aria-label="Quick role links">
+            <a href="Admin.html" class="role-card">Developer Profile</a>
+          </div>
+        </div>
+
+        <div class="hero-media" aria-hidden="true">
+          <!-- placeholder for illustration / screenshot -->
+          <div class="mock-phone">
+            <div class="mock-screen">Live Attendance   • Your present • Your absent</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FEATURES -->
+    <section class="features" id="features">
+      <div class="container">
+        <h2>Key Features</h2>
+        <div class="grid features-grid">
+          <article class="feature">
+            <h3>Real-Time Logs</h3>
+            <p>Attendance updates instantly via WebSockets / Firebase so dashboards and parents see changes immediately.</p>
+          </article>
+          <article class="feature">
+            <h3>Multi-Modal Capture</h3>
+            <p>Support for QR, RFID, and face recognition cameras — plug in hardware or use mobile QR check-in.</p>
+          </article>
+          <article class="feature">
+            <h3>Automated Alerts</h3>
+            <p>Send SMS, Email, WhatsApp or Push notifications to parents the moment events happen.</p>
+          </article>
+          <article class="feature">
+            <h3>Analytics & Reports</h3>
+            <p>Export attendance, run reports, and flag students at risk with predictive models.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section class="how" id="how">
+      <div class="container">
+        <h2>How it works</h2>
+        <ol class="steps">
+          <li><strong>Scan:</strong> Student checks in with RFID / QR / Face.</li>
+          <li><strong>Record:</strong> Device pushes record to server (MQTT / HTTPS).</li>
+          <li><strong>Notify:</strong> Server marks attendance and triggers parent alert.</li>
+          <li><strong>Monitor:</strong> Teachers and admins view live dashboards.</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- CONTACT / CTA -->
+    <section class="cta-bottom" id="contact">
+      <div class="container">
+        <h2>Ready to build your school's attendance system?</h2>
+        <p>We can start with the frontend (index.html) and move to styles and JS next — tell me which file you want after this.</p>
+        <a class="btn btn-primary" href="login.html">Start Now</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>© <span id="year"></span> AttendSense • Built for schools</p>
+      <small>Made with ❤️ • Separate HTML/CSS/JS files will be provided as you request them.</small>
+    </div>
+  </footer>
+
+  <script>
+    // Small inline script to set year and wire simple mobile toggle - later we'll move this to script.js
+    document.getElementById('year').textContent = new Date().getFullYear();
+    document.querySelector('.mobile-toggle').addEventListener('click', function(){
+      document.querySelector('.main-nav').classList.toggle('open');
+    });
+  </script>
+  <!-- External JS will be created next as script.js -->
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Login • AttendSense</title>
+  <meta name="description" content="Login — AttendSense" />
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">AttendSense</a>
+      <nav class="main-nav">
+        <a href="index.html">Home</a>
+        <a href="#help">Help</a>
+      </nav>
+      <button class="mobile-toggle" aria-label="Open menu">☰</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" style="padding:3rem 0">
+      <div class="container hero-inner">
+        <div style="max-width:520px;margin:0 auto;background:var(--card-bg);padding:2rem;border-radius:12px;box-shadow:0 8px 24px rgba(2,6,23,0.06)">
+          <h2 style="margin-bottom:0.5rem">Student Sign in • AttendSense</h2>
+          <p style="margin-bottom:1.2rem;color:var(--muted)">Login with your Admission Number and registered mobile number.</p>
+
+          <form id="loginForm" action="#" novalidate>
+            <div style="margin-bottom:0.8rem">
+              <label for="identifier" style="display:block;font-weight:600;margin-bottom:0.35rem">Admission Number</label>
+              <input id="identifier" name="identifier" type="text" inputmode="numeric" pattern="[0-9A-Za-z]{12}" placeholder="Enter your 12-digit Admission Number" required style="width:100%;padding:0.7rem;border-radius:8px;border:1px solid #e6eef6;">
+            </div>
+
+            <div style="margin-bottom:0.8rem">
+              <label for="password" style="display:block;font-weight:600;margin-bottom:0.35rem">Password (Registered Mobile No)</label>
+              <input id="password" name="password" type="password" inputmode="numeric" placeholder="Enter your registered 10-digit mobile number" required style="width:100%;padding:0.7rem;border-radius:8px;border:1px solid #e6eef6;">
+            </div>
+
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem">
+              <label style="font-size:0.95rem;color:var(--muted)"><input type="checkbox" id="remember"> Remember me</label>
+              <a href="#" style="font-size:0.95rem;color:var(--primary);text-decoration:none">Forgot?</a>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width:100%;padding:0.85rem;border-radius:10px">Sign In</button>
+          </form>
+
+          <p style="margin-top:1rem;color:var(--muted);font-size:0.95rem;text-align:center">Need help? Contact your college administration.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>© <span id="year"></span> AttendSense</p>
+    </div>
+  </footer>
+
+  <script>
+    // Year
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // Enforce Student-only login: Admission No (12 chars) + Registered mobile (10 digits)
+    document.getElementById('loginForm').addEventListener('submit', function(e){
+      e.preventDefault();
+      const idEl = document.getElementById('identifier');
+      const pwEl = document.getElementById('password');
+      const identifier = idEl.value.trim();
+      const pass = pwEl.value.trim();
+
+      if(!identifier || !pass){
+        alert('Please enter your Admission Number and registered mobile number.');
+        return;
+      }
+
+      if(identifier.length !== 12){
+        alert('Admission Number must be exactly 12 characters.');
+        idEl.focus();
+        return;
+      }
+
+      const digits = pass.replace(/[^0-9]/g, '');
+      if(digits.length !== 10){
+        alert('Password must be your registered 10-digit mobile number.');
+        pwEl.focus();
+        return;
+      }
+
+      // At this point, client-side validation passed. In production, send these to the server for verification.
+      // Placeholder redirect to student dashboard
+      window.location.href = 'dashboards.html';
+    });
+  </script>
+  <script src="script.js"></script>
+</body>
+</html>

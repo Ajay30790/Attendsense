@@ -1,0 +1,570 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Quiz • AttendSense</title>
+  <meta name="description" content="Take quizzes — AttendSense" />
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    /* Page-specific tweaks */
+    .quiz-top { display:flex; gap:0.6rem; align-items:center; margin-bottom:0.8rem; flex-wrap:wrap; }
+    .quiz-top input[type="text"] { width:120px; padding:0.5rem; border-radius:8px; border:1px solid #eef4fb; }
+    .quiz-info { color:var(--muted); font-size:0.95rem; }
+    .section-grid { display:grid; grid-template-columns: 1fr 380px; gap:1rem; align-items:start; }
+    @media (max-width:980px) { .section-grid { grid-template-columns: 1fr; } }
+    .history-list { display:grid; gap:8px; }
+    .history-card { padding:8px; border:1px solid #eef4fb; border-radius:8px; background:#fff; }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">AttendSense</a>
+      <nav class="main-nav" id="main-nav" aria-label="Main navigation">
+        <a href="dashboards.html">Dashboard</a>
+        <a class="active" href="quiz.html">Quiz</a>
+        <a href="Scheduled.html">Scheduled</a>
+        <a class="btn btn-ghost" href="index.html">Logout</a>
+      </nav>
+      <button class="mobile-toggle" aria-label="Open menu" id="mobile-toggle">☰</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-section">
+      <div class="container">
+
+        <div class="card" style="margin-bottom:1rem;">
+          <div style="display:flex;align-items:center;gap:0.8rem;flex-wrap:wrap">
+            <label for="quiz-code" class="muted-small">Quiz Code (4 chars):</label>
+            <input id="quiz-code" type="text" maxlength="4" placeholder="e.g. A1B2" autocomplete="off" />
+            <button id="load-quiz" class="btn btn-primary">Load Quiz</button>
+            <button id="use-sample" class="btn btn-ghost">Load Sample</button>
+            <div id="loaded-indicator" style="margin-left:auto;color:var(--muted)">No quiz loaded</div>
+          </div>
+        </div>
+
+        <div class="section-grid">
+          <!-- left: quiz area -->
+          <div>
+            <div class="card" role="application" aria-labelledby="quiz-title">
+              <div class="q-head" style="display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;">
+                <div>
+                  <h2 id="quiz-title" style="margin:0">No quiz loaded</h2>
+                  <div class="q-meta">Total: <span id="total-q">0</span> • Attempted: <span id="attempted-q">0</span></div>
+                </div>
+                <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;">
+                  <div class="progress" aria-hidden="true" style="width:180px"><i id="progress-bar"></i></div>
+                  <div class="q-meta"><span id="timer">00:00</span> <span class="muted-small">• Time left</span></div>
+                </div>
+              </div>
+
+              <div id="question-area" style="margin-top:10px;">
+                <div class="question-body" id="question-text">Load a quiz using the code above.</div>
+                <div class="choices" id="choices"></div>
+
+                <div class="quiz-controls" style="margin-top:12px;">
+                  <div class="nav-grid">
+                    <button id="prev-btn" class="btn">Prev</button>
+                    <button id="next-btn" class="btn">Next</button>
+                    <button id="mark-btn" class="btn">Mark for Review</button>
+                    <button id="clear-btn" class="btn">Clear</button>
+                  </div>
+
+                  <div style="display:flex;gap:0.5rem;align-items:center;">
+                    <button id="submit-btn" class="btn btn-primary">Submit Quiz</button>
+                    <button id="save-btn" class="btn btn-ghost">Save Locally</button>
+                  </div>
+                </div>
+
+                <div class="question-nav" id="question-nav" style="margin-top:12px;"></div>
+
+                <div class="review-row" style="margin-top:10px;">
+                  <div class="muted-small">Legend:</div>
+                  <div class="legend-item" style="padding:6px;border-radius:6px;border:1px solid #eef4fb;background:#fff">Unattempted</div>
+                  <div class="legend-item" style="padding:6px;border-radius:6px;border:1px solid #eef4fb;background:#f6fbff">Attempted</div>
+                  <div class="legend-item" style="padding:6px;border-radius:6px;border:1px solid #eef4fb;background:#fff3f4">Marked</div>
+                  <div style="margin-left:auto" class="muted-small">Score shown after submission.</div>
+                </div>
+              </div>
+
+              <div id="result-area" hidden style="margin-top:1rem">
+                <h3 id="result-title">Result</h3>
+                <div id="result-summary" class="muted-small"></div>
+                <div id="result-breakdown" style="margin-top:0.8rem"></div>
+                <div style="margin-top:0.8rem;display:flex;gap:0.6rem;">
+                  <button id="retry-btn" class="btn">Retry</button>
+                  <button id="export-btn" class="btn btn-ghost">Export CSV</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- right: scorecards / history -->
+          <aside>
+            <div class="card">
+              <h3 style="margin-top:0">Quiz Scorecards</h3>
+              <div id="quiz-scorecards-wrap" style="margin-top:8px;">
+                <div id="no-quiz-history" class="muted-small">No quiz attempts yet. After you submit a quiz, attempts will appear here.</div>
+              </div>
+            </div>
+
+            <div class="card" style="margin-top:1rem">
+              <h3 style="margin-top:0">Quick Actions</h3>
+              <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">
+                <button id="export-history-btn" class="btn btn-ghost">Export All Attempts (CSV)</button>
+                <button id="clear-history-btn" class="btn btn-ghost" style="color:#e11d48">Clear History</button>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>© <span id="year"></span> AttendSense</p>
+    </div>
+  </footer>
+
+  <!-- modal container used for "view attempts" per subject -->
+  <div id="modal-root"></div>
+
+  <!-- <script>
+  (function () {
+    // --------- Config / sample bank ----------
+    const QUIZ_BANK = {
+      'A1B2': {
+        id: 'ds-quick-1', subject: 'Data Structures', title: 'Quick Test — Data Structures',
+        timeLimitSec: 10 * 60,
+        questions: [
+          { id: 'q1', q: 'Which data structure uses LIFO?', options: ['Queue','Stack','Tree','Graph'], answer: 1 },
+          { id: 'q2', q: 'Access by index in array is?', options: ['O(1)','O(n)','O(log n)','O(n log n)'], answer: 0 },
+          { id: 'q3', q: 'Which traversal is NOT DFS?', options: ['Inorder','Preorder','Postorder','Level-order'], answer: 3 }
+        ]
+      },
+      'C3D4': {
+        id: 'math-1', subject: 'Mathematics', title: 'Math Basic', timeLimitSec: 5*60,
+        questions: [
+          { id: 'm1', q: 'Derivative of x^2 is?', options: ['2x','x','x^2','1'], answer: 0 },
+          { id: 'm2', q: 'Integral of 1 dx is?', options: ['x+C','1','0','ln x'], answer: 0 }
+        ]
+      }
+    };
+
+    const HISTORY_KEY = 'quiz-history'; // saved attempts (array, newest-first)
+
+    // DOM refs
+    document.getElementById('year').textContent = new Date().getFullYear();
+    const codeInput = document.getElementById('quiz-code');
+    const loadBtn = document.getElementById('load-quiz');
+    const sampleBtn = document.getElementById('use-sample');
+    const loadedIndicator = document.getElementById('loaded-indicator');
+
+    const totalQEl = document.getElementById('total-q');
+    const attemptedQEl = document.getElementById('attempted-q');
+    const progressBar = document.getElementById('progress-bar');
+    const timerEl = document.getElementById('timer');
+    const qText = document.getElementById('question-text');
+    const choicesEl = document.getElementById('choices');
+    const prevBtn = document.getElementById('prev-btn');
+    const nextBtn = document.getElementById('next-btn');
+    const markBtn = document.getElementById('mark-btn');
+    const clearBtn = document.getElementById('clear-btn');
+    const submitBtn = document.getElementById('submit-btn');
+    const saveBtn = document.getElementById('save-btn');
+    const questionNav = document.getElementById('question-nav');
+    const resultArea = document.getElementById('result-area');
+    const resultTitle = document.getElementById('result-title');
+    const resultSummary = document.getElementById('result-summary');
+    const resultBreakdown = document.getElementById('result-breakdown');
+    const retryBtn = document.getElementById('retry-btn');
+    const exportBtn = document.getElementById('export-btn');
+
+    const scorecardsWrap = document.getElementById('quiz-scorecards-wrap');
+    const exportHistoryBtn = document.getElementById('export-history-btn');
+    const clearHistoryBtn = document.getElementById('clear-history-btn');
+
+    // state
+    let state = {
+      quiz: null,
+      code: null,
+      current: 0,
+      answers: {},
+      marked: {},
+      remainingSec: 0,
+      timer: null,
+      submitted: false
+    };
+
+    // helpers
+    function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]); }
+    function nowIso(ts = Date.now()) { return new Date(ts).toLocaleString(); }
+
+    // history funcs
+    function loadHistory() {
+      try { const raw = localStorage.getItem(HISTORY_KEY); return raw ? JSON.parse(raw) : []; } catch(e){ return []; }
+    }
+    function saveHistory(arr) { try { localStorage.setItem(HISTORY_KEY, JSON.stringify(arr)); } catch(e){} }
+    function addAttemptToHistory(at) {
+      const arr = loadHistory();
+      arr.unshift(at);
+      while (arr.length > 500) arr.pop();
+      saveHistory(arr);
+    }
+
+    // UI: load quiz by code
+    function loadQuizByCode(code) {
+      const q = QUIZ_BANK[code];
+      if (!q) {
+        loadedIndicator.textContent = 'Invalid code';
+        loadedIndicator.style.color = '#e11d48';
+        return;
+      }
+      state.quiz = JSON.parse(JSON.stringify(q));
+      state.code = code;
+      state.current = 0;
+      state.answers = {};
+      state.marked = {};
+      state.remainingSec = q.timeLimitSec || 300;
+      state.timer && clearInterval(state.timer);
+      state.submitted = false;
+      loadedIndicator.textContent = `Loaded: ${q.title} — ${q.subject} (code ${code})`;
+      loadedIndicator.style.color = 'var(--muted)';
+      renderQuestionNav(); renderCurrent(); startTimer();
+    }
+
+    loadBtn.addEventListener('click', () => {
+      const raw = (codeInput.value || '').trim().toUpperCase();
+      if (!raw || raw.length !== 4) { alert('Enter a 4-character quiz code'); return; }
+      loadQuizByCode(raw);
+    });
+    sampleBtn.addEventListener('click', () => { const keys = Object.keys(QUIZ_BANK); if (keys.length) loadQuizByCode(keys[0]); });
+
+    // keyboard enter on code
+    codeInput.addEventListener('keyup', (e) => { if (e.key === 'Enter') loadBtn.click(); });
+
+    // quiz controls binding
+    prevBtn.addEventListener('click', () => { state.current = Math.max(0, state.current - 1); renderCurrent(); });
+    nextBtn.addEventListener('click', () => { state.current = Math.min(state.quiz.questions.length - 1, state.current + 1); renderCurrent(); });
+    markBtn.addEventListener('click', () => toggleMarkCurrent());
+    clearBtn.addEventListener('click', () => clearAnswerCurrent());
+    submitBtn.addEventListener('click', () => submitQuiz());
+    saveBtn.addEventListener('click', () => { saveProgress(); alert('Saved locally'); });
+    retryBtn.addEventListener('click', () => resetAndRestart());
+    exportBtn.addEventListener('click', () => exportCSV());
+
+    // render helpers
+    function renderQuestionNav() {
+      questionNav.innerHTML = '';
+      if (!state.quiz) return;
+      state.quiz.questions.forEach((q, idx) => {
+        const btn = document.createElement('button');
+        btn.textContent = idx + 1;
+        if (idx === state.current) btn.classList.add('current');
+        if (state.answers[q.id] !== undefined) btn.style.background = '#f6fbff';
+        if (state.marked[q.id]) btn.style.background = '#fff3f4';
+        btn.addEventListener('click', () => { state.current = idx; renderCurrent(); });
+        questionNav.appendChild(btn);
+      });
+      totalQEl.textContent = state.quiz.questions.length;
+      attemptedQEl.textContent = Object.keys(state.answers).length;
+      updateProgressBar();
+    }
+
+    function renderCurrent() {
+      if (!state.quiz) {
+        qText.textContent = 'Load a quiz using the code above.';
+        choicesEl.innerHTML = '';
+        return;
+      }
+      const q = state.quiz.questions[state.current];
+      qText.textContent = (state.current + 1) + '. ' + q.q;
+      choicesEl.innerHTML = '';
+      q.options.forEach((opt, i) => {
+        const li = document.createElement('div');
+        li.className = 'choice' + (state.answers[q.id] === i ? ' selected' : '');
+        li.setAttribute('role', 'button'); li.setAttribute('tabindex', 0);
+        li.innerHTML = `<input type="radio" name="opt" value="${i}" aria-label="Option ${i+1}"> <div>${escapeHtml(opt)}</div>`;
+        li.addEventListener('click', () => selectOption(state.current, i));
+        choicesEl.appendChild(li);
+      });
+      prevBtn.disabled = state.current === 0;
+      nextBtn.disabled = state.current === state.quiz.questions.length - 1;
+      markBtn.textContent = state.marked[q.id] ? 'Unmark' : 'Mark for Review';
+      renderQuestionNav();
+    }
+
+    function selectOption(index, optionIdx) {
+      const q = state.quiz.questions[index];
+      if (!q) return;
+      state.answers[q.id] = optionIdx;
+      renderCurrent();
+      renderQuestionNav();
+    }
+    function clearAnswerCurrent() {
+      const q = state.quiz.questions[state.current];
+      if (!q) return;
+      delete state.answers[q.id];
+      renderCurrent();
+      renderQuestionNav();
+    }
+    function toggleMarkCurrent() {
+      const q = state.quiz.questions[state.current];
+      if (!q) return;
+      state.marked[q.id] = !state.marked[q.id];
+      renderCurrent();
+      renderQuestionNav();
+    }
+    function updateProgressBar() {
+      if (!state.quiz) return;
+      const total = state.quiz.questions.length;
+      const attempted = Object.keys(state.answers).length;
+      const pct = Math.round((attempted / total) * 100);
+      progressBar.style.width = pct + '%';
+      attemptedQEl.textContent = attempted;
+    }
+
+    // timer
+    function startTimer() {
+      if (!state.quiz) return;
+      if (state.timer) clearInterval(state.timer);
+      state.timer = setInterval(() => {
+        state.remainingSec = Math.max(0, state.remainingSec - 1);
+        renderTimer();
+        if (state.remainingSec <= 0) { clearInterval(state.timer); submitQuiz(); }
+      }, 1000);
+      renderTimer();
+    }
+    function renderTimer() {
+      const s = state.remainingSec || 0;
+      const mm = String(Math.floor(s / 60)).padStart(2, '0');
+      const ss = String(s % 60).padStart(2, '0');
+      timerEl.textContent = mm + ':' + ss;
+    }
+
+    // save progress (per-quiz local save)
+    function saveProgress() {
+      if (!state.quiz) return;
+      const key = 'quiz-attempt-' + (state.quiz.id || state.code || 'temp');
+      const payload = { quizId: state.quiz.id, code: state.code, answers: state.answers, marked: state.marked, remainingSec: state.remainingSec, savedAt: Date.now(), submitted: state.submitted };
+      try { localStorage.setItem(key, JSON.stringify(payload)); } catch(e){ console.warn('save failed', e); }
+    }
+
+    // submit + grade + save to history
+    function submitQuiz() {
+      if (!state.quiz) { alert('No quiz loaded'); return; }
+      if (state.submitted) return;
+      if (!confirm('Submit quiz? You will not be able to change answers.')) return;
+      state.submitted = true;
+      state.timer && clearInterval(state.timer);
+
+      const questions = state.quiz.questions;
+      let correct = 0;
+      questions.forEach(q => {
+        const given = state.answers[q.id];
+        if (given !== undefined && given === q.answer) correct++;
+      });
+
+      const total = questions.length;
+      const pct = Math.round((correct / total) * 100);
+      resultTitle.textContent = `Score: ${correct} / ${total} (${pct}%)`;
+      resultSummary.innerHTML = `<div>Correct: <strong>${correct}</strong></div><div>Attempted: <strong>${Object.keys(state.answers).length}</strong></div>`;
+      resultBreakdown.innerHTML = '';
+      questions.forEach((q, i) => {
+        const givenIdx = state.answers[q.id];
+        const givenText = givenIdx !== undefined ? q.options[givenIdx] : '—';
+        const correctText = q.options[q.answer];
+        const ok = (givenIdx !== undefined && givenIdx === q.answer);
+        const row = document.createElement('div');
+        row.style.padding = '8px'; row.style.borderTop = '1px solid #eef4fb';
+        row.innerHTML = `<div style="font-weight:600">${i+1}. ${escapeHtml(q.q)}</div>
+          <div class="muted-small">Given: <strong>${escapeHtml(givenText)}</strong> • Correct: <strong>${escapeHtml(correctText)}</strong> • ${ok ? '<span style="color:#059669">Correct</span>' : '<span style="color:#e11d48">Wrong</span>'}</div>`;
+        resultBreakdown.appendChild(row);
+      });
+      resultArea.hidden = false;
+
+      // save to history
+      const attempt = {
+        quizId: state.quiz.id || ('code-' + (state.code || '')),
+        code: state.code || '',
+        subject: state.quiz.subject || 'General',
+        title: state.quiz.title || '',
+        timestamp: Date.now(),
+        correct, total, pct
+      };
+      addAttemptToHistory(attempt);
+      renderScorecards();
+    }
+
+    // export current attempt CSV
+    function exportCSV() {
+      if (!state.quiz) return;
+      const rows = [['Question','Given','Correct','Correct?']];
+      state.quiz.questions.forEach(q => {
+        const givenIdx = state.answers[q.id];
+        const givenText = givenIdx !== undefined ? q.options[givenIdx] : '';
+        const correctText = q.options[q.answer];
+        const ok = (givenIdx !== undefined && givenIdx === q.answer) ? 'Yes' : 'No';
+        rows.push([q.q, givenText, correctText, ok]);
+      });
+      const csv = rows.map(r => r.map(c => `"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'quiz-results.csv'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    }
+
+    function resetAndRestart() {
+      if (!state.quiz) return;
+      if (!confirm('Reset answers and restart quiz?')) return;
+      state.answers = {}; state.marked = {}; state.remainingSec = state.quiz.timeLimitSec || 300; state.submitted = false;
+      renderQuestionNav(); renderCurrent(); startTimer();
+    }
+
+    // ---------- Scorecards rendering ----------
+    function renderScorecards() {
+      const arr = loadHistory();
+      if (!arr || arr.length === 0) {
+        scorecardsWrap.innerHTML = '<div id="no-quiz-history" class="muted-small">No quiz attempts yet. After you submit a quiz, attempts will appear here.</div>';
+        return;
+      }
+
+      // aggregate by subject
+      const perSub = {};
+      arr.forEach(a => {
+        const s = a.subject || 'General';
+        if (!perSub[s]) perSub[s] = { attempts:0, sumPct:0, attemptsList:[] };
+        perSub[s].attempts += 1;
+        perSub[s].sumPct += (a.pct || 0);
+        perSub[s].attemptsList.push(a);
+      });
+      Object.keys(perSub).forEach(k => {
+        perSub[k].attemptsList.sort((x,y) => y.timestamp - x.timestamp);
+        perSub[k].avg = Math.round((perSub[k].sumPct / Math.max(1, perSub[k].attempts)) * 10) / 10;
+        perSub[k].lastPct = perSub[k].attemptsList[0] ? perSub[k].attemptsList[0].pct : 0;
+      });
+
+      // build UI
+      const container = document.createElement('div');
+      container.style.display = 'grid';
+      container.style.gridTemplateColumns = 'repeat(auto-fit,minmax(160px,1fr))';
+      container.style.gap = '8px';
+
+      Object.keys(perSub).sort().forEach(sub => {
+        const info = perSub[sub];
+        const card = document.createElement('div');
+        card.className = 'history-card';
+        card.innerHTML = `<div style="font-weight:700">${escapeHtml(sub)}</div>
+          <div class="muted-small">Attempts: ${info.attempts}</div>
+          <div style="margin-top:6px">Avg: <strong>${info.avg}%</strong></div>
+          <div style="margin-top:6px">Last: <strong>${info.lastPct}%</strong></div>
+          <div style="margin-top:8px"><button class="btn btn-ghost view-sub" data-sub="${escapeHtml(sub)}">View attempts</button></div>`;
+        container.appendChild(card);
+      });
+
+      // attempts list (recent 8)
+      const recentWrap = document.createElement('div');
+      recentWrap.style.marginTop = '10px';
+      recentWrap.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center">
+        <div style="font-weight:700">Recent Attempts</div>
+        <div><button id="export-history" class="btn btn-ghost">Export CSV</button></div>
+      </div>`;
+
+      const historyGrid = document.createElement('div');
+      historyGrid.className = 'history-list';
+      arr.slice(0,8).forEach(a => {
+        const d = new Date(a.timestamp);
+        const item = document.createElement('div');
+        item.className = 'history-card';
+        item.innerHTML = `<div style="font-weight:700">${escapeHtml(a.title || a.subject)}</div>
+          <div class="muted-small">${escapeHtml(a.subject)} • Code: ${escapeHtml(a.code)}</div>
+          <div style="margin-top:6px">Score: <strong>${a.pct}%</strong> (${a.correct}/${a.total})</div>
+          <div class="muted-small" style="margin-top:6px">${d.toLocaleString()}</div>`;
+        historyGrid.appendChild(item);
+      });
+
+      scorecardsWrap.innerHTML = '';
+      scorecardsWrap.appendChild(container);
+      scorecardsWrap.appendChild(recentWrap);
+      scorecardsWrap.appendChild(historyGrid);
+
+      // wire up view-sub buttons
+      Array.from(scorecardsWrap.querySelectorAll('.view-sub')).forEach(btn => {
+        btn.addEventListener('click', () => {
+          const sub = btn.getAttribute('data-sub');
+          showAttemptsModal(sub, arr.filter(a => (a.subject || '') === sub));
+        });
+      });
+
+      // export handler
+      const exportBtn = document.getElementById('export-history');
+      if (exportBtn) exportBtn.addEventListener('click', () => {
+        exportHistoryCSV();
+      });
+    }
+
+    function exportHistoryCSV() {
+      const arr = loadHistory();
+      if (!arr || arr.length === 0) { alert('No attempts to export'); return; }
+      const rows = [['timestamp','quizId','code','subject','title','correct','total','pct']];
+      arr.forEach(a => rows.push([new Date(a.timestamp).toISOString(), a.quizId || '', a.code || '', a.subject || '', a.title || '', a.correct || 0, a.total || 0, a.pct || 0]));
+      const csv = rows.map(r => r.map(c => `"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'quiz-history.csv'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    }
+
+    function showAttemptsModal(subject, arr) {
+      const modalRoot = document.getElementById('modal-root');
+      const overlay = document.createElement('div');
+      overlay.style.position = 'fixed'; overlay.style.left = 0; overlay.style.top = 0; overlay.style.right = 0; overlay.style.bottom = 0;
+      overlay.style.background = 'rgba(3,10,27,0.45)'; overlay.style.display = 'flex'; overlay.style.alignItems = 'center'; overlay.style.justifyContent = 'center';
+      const box = document.createElement('div');
+      box.style.width = 'min(920px,96%)'; box.style.maxHeight = '80%'; box.style.overflow = 'auto';
+      box.style.background = '#fff'; box.style.borderRadius = '10px'; box.style.padding = '14px';
+      box.innerHTML = `<div style="display:flex;align-items:center;justify-content:space-between">
+        <div style="font-weight:700">${escapeHtml(subject)} — Attempts (${arr.length})</div>
+        <button id="close-modal" class="btn btn-ghost">Close</button>
+      </div>`;
+      const table = document.createElement('table'); table.style.width = '100%'; table.style.borderCollapse = 'collapse'; table.style.marginTop = '10px';
+      table.innerHTML = `<thead style="text-align:left;color:var(--muted);font-size:0.95rem">
+        <tr><th style="padding:8px">Date</th><th style="padding:8px">Quiz</th><th style="padding:8px">Score</th></tr></thead>`;
+      const tbody = document.createElement('tbody');
+      arr.forEach(a => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td style="padding:8px">${(new Date(a.timestamp)).toLocaleString()}</td>
+          <td style="padding:8px">${escapeHtml(a.title || a.quizId || a.code || '')}</td>
+          <td style="padding:8px"><strong>${a.pct}%</strong> (${a.correct}/${a.total})</td>`;
+        tbody.appendChild(tr);
+      });
+      table.appendChild(tbody);
+      box.appendChild(table);
+      overlay.appendChild(box);
+      modalRoot.appendChild(overlay);
+      document.getElementById('close-modal').addEventListener('click', () => overlay.remove());
+      overlay.addEventListener('click', (e) => { if (e.target === overlay) overlay.remove(); });
+    }
+
+    // clear history
+    clearHistoryBtn.addEventListener('click', () => {
+      if (!confirm('Clear quiz history? This cannot be undone.')) return;
+      localStorage.removeItem(HISTORY_KEY);
+      renderScorecards();
+    });
+
+    exportHistoryBtn.addEventListener('click', exportHistoryCSV);
+
+    // initial render scorecards
+    renderScorecards();
+
+    // redraw on focus (in case user returned from dashboard or another tab)
+    window.addEventListener('focus', () => renderScorecards());
+
+    // load any saved per-quiz progress if desired (not auto-loaded)
+    // END
+  })();
+  </script> -->
+</body>
+</html>

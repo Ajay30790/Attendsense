@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Student Dashboard • AttendSense</title>
+  <meta name="description" content="Student dashboard — AttendSense" />
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">AttendSense</a>
+
+      <nav class="main-nav" id="main-nav" aria-label="Main navigation">
+        <a href="quiz.html">Quiz</a>
+        <a href="scheduled.html">Scheduled</a>
+        <a href="alert.html">Alert</a>
+        <a href="#help">Help</a>
+        <a class="btn btn-ghost" href="index.html">Logout</a>
+      </nav>
+
+      <button class="mobile-toggle" aria-label="Open menu" id="mobile-toggle">☰</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-section">
+      <div class="container">
+        <div class="grid-two-col">
+
+          <!-- SIDEBAR / PROFILE -->
+          <aside class="card sidebar-card" aria-labelledby="profile-heading">
+            <div class="profile-row">
+              <div class="avatar" id="avatar">AG</div>
+              <div>
+                <h3 id="profile-heading" class="profile-name">Ajay Mishra</h3>
+                <div class="muted">Admission: <span id="admission-no">202511260001</span></div>
+              </div>
+            </div>
+
+            <div class="meta">
+              <p class="muted small">Class</p>
+              <strong>BTech - 2nd Year</strong>
+            </div>
+
+            <div class="meta">
+              <p class="muted small">Phone (registered)</p>
+              <div id="phone">+91 98765 43210</div>
+            </div>
+
+            <div class="meta">
+              <a class="btn btn-primary" href="#" id="request-leave">Request Leave</a>
+            </div>
+          </aside>
+
+          <!-- MAIN DASH -->
+          <section>
+            <div class="cards-row">
+              <div class="card stat-card">
+                <p class="muted small">Today's Status</p>
+                <h3 id="today-status">—</h3>
+              </div>
+
+              <div class="card stat-card">
+                <p class="muted small">This Month</p>
+                <h3 id="month-attendance">Attendance: 88%</h3>
+              </div>
+
+              <div class="card stat-card">
+                <p class="muted small">Alerts</p>
+                <h3 id="alerts">No active alerts</h3>
+              </div>
+            </div>
+
+            <!-- Combined summary -->
+            <div class="card summary-row" aria-live="polite">
+              <div class="summary-item">
+                <p class="muted small">Total Lectures</p>
+                <h3 id="total-lectures">0</h3>
+              </div>
+              <div class="summary-item">
+                <p class="muted small">Total Present</p>
+                <h3 id="total-present">0</h3>
+              </div>
+              <div class="summary-item">
+                <p class="muted small">Total Absent</p>
+                <h3 id="total-absent">0</h3>
+              </div>
+              <div class="summary-item">
+                <p class="muted small">Overall Attendance</p>
+                <h3 id="overall-attendance">0%</h3>
+              </div>
+            </div>
+
+            <!-- Attendance history -->
+            <div class="card">
+              <div class="card-header">
+                <h3>Attendance History</h3>
+              </div>
+
+              <div class="table-wrap" role="region" aria-label="Attendance history table">
+                <table id="attendance-table" class="attendance-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Date</th>
+                      <th scope="col">Subject</th>
+                      <th scope="col">In Time</th>
+                      <th scope="col">Out Time</th>
+                      <th scope="col">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <!-- sample data rows (data-subject + data-lectures) -->
+                    <tr data-subject="Data Structures" data-lectures="1">
+                      <td>2025-11-26</td>
+                      <td>Data Structures</td>
+                      <td>08:04</td>
+                      <td>09:00</td>
+                      <td class="status present">Present</td>
+                    </tr>
+
+                    <tr data-subject="Mathematics" data-lectures="1">
+                      <td>2025-11-26</td>
+                      <td>Mathematics</td>
+                      <td>09:10</td>
+                      <td>10:00</td>
+                      <td class="status present">Present</td>
+                    </tr>
+
+                    <tr data-subject="Electronics" data-lectures="2">
+                      <td>2025-11-25</td>
+                      <td>Electronics</td>
+                      <td>08:10</td>
+                      <td>10:10</td>
+                      <td class="status present">Present</td>
+                    </tr>
+
+                    <tr data-subject="Data Structures" data-lectures="1">
+                      <td>2025-11-24</td>
+                      <td>Data Structures</td>
+                      <td>-</td>
+                      <td>-</td>
+                      <td class="status absent">Absent</td>
+                    </tr>
+
+                    <tr data-subject="Mathematics" data-lectures="1">
+                      <td>2025-11-23</td>
+                      <td>Mathematics</td>
+                      <td>08:05</td>
+                      <td>09:00</td>
+                      <td class="status present">Present</td>
+                    </tr>
+
+                    <!-- add more rows (server-side) as needed -->
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="card-actions">
+                <button class="btn btn-ghost" id="download-csv">Download CSV</button>
+                <a class="btn btn-primary" href="#" id="view-full-report">View Full Report</a>
+              </div>
+            </div>
+
+            <!-- Subject-wise attendance -->
+            <div class="card" id="subject-attendance-card">
+              <div class="card-header">
+                <h3>Subject-wise Attendance</h3>
+              </div>
+
+              <div class="table-wrap">
+                <table class="subject-table" id="subject-table" aria-label="Subject wise attendance">
+                  <thead>
+                    <tr>
+                      <th>Subject</th>
+                      <th>Lectures</th>
+                      <th>Present</th>
+                      <th>Absent</th>
+                      <th>%</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <!-- filled by JS -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Charts row -->
+            <div class="card charts-row" id="subject-charts-card" aria-label="Subject attendance charts">
+              <div class="chart-card">
+                <h4>Subject Attendance — Bar</h4>
+                <canvas id="barCanvas" width="800" height="360" role="img" aria-label="Bar chart showing subject-wise attendance"></canvas>
+              </div>
+
+              <div class="chart-card">
+                <h4>Lecture Distribution — Donut</h4>
+                <canvas id="donutCanvas" width="360" height="360" role="img" aria-label="Donut chart showing lecture distribution by subject"></canvas>
+              </div>
+
+              <div class="chart-card">
+                <h4>Daily Attendance Trend — Bars (lectures) + Line (%)</h4>
+                <canvas id="trendCanvas" width="900" height="360" role="img" aria-label="Combined chart showing daily lectures and attendance percentage"></canvas>
+              </div>
+            </div>
+
+          </section>
+
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>© <span id="year"></span> AttendSense</p>
+    </div>
+  </footer>
+
+  <!-- Shared tooltip for charts -->
+  <div id="chart-tooltip" role="status" aria-live="polite" hidden></div>
+
+  <script src="script.js"></script>
+</body>
+</html>

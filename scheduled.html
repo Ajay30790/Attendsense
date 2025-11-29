@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Scheduled Lectures</title>
+
+  <style>
+    :root{
+      --accent:#0b6cf0;
+      --success:#16a34a;
+      --warn:#f59e0b;
+      --muted:#6b7280;
+      --bg:#f6f7ff;
+      --card:#ffffff;
+    }
+
+    *{box-sizing:border-box;font-family:Inter,Arial,Helvetica;}
+
+    body{
+      background:var(--bg);
+      margin:0;
+      padding:25px;
+      min-height:100vh;
+    }
+
+    .container{
+      max-width:1100px;
+      margin:0 auto;
+    }
+
+    h1{margin:0 0 10px}
+
+    .card{
+      background:var(--card);
+      padding:18px;
+      border-radius:12px;
+      box-shadow:0 5px 18px rgba(0,0,0,0.08);
+      margin-bottom:20px;
+    }
+
+    .lecture{
+      border:1px solid #e6eaff;
+      padding:14px;
+      border-radius:10px;
+      margin-bottom:12px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+    }
+
+    .lecture.ongoing{
+      border-color:var(--success);
+      background:#ecfdf3;
+    }
+
+    .lecture .info{
+      display:flex;
+      flex-direction:column;
+      gap:2px;
+    }
+
+    .title{
+      font-weight:600;
+      font-size:16px;
+    }
+
+    .meta{
+      font-size:13px;
+      color:var(--muted);
+    }
+
+    .status{
+      padding:6px 10px;
+      border-radius:8px;
+      font-size:12px;
+      font-weight:600;
+      color:#fff;
+      margin-bottom:8px;
+      display:inline-block;
+    }
+
+    .ongoing .status{background:var(--success);}
+    .upcoming .status{background:var(--accent);}
+    .completed .status{background:var(--muted);}
+
+    button{
+      background:var(--accent);
+      color:#fff;
+      border:0;
+      padding:8px 12px;
+      border-radius:8px;
+      cursor:pointer;
+      font-size:14px;
+    }
+
+    table{
+      width:100%;
+      border-collapse:collapse;
+      margin-top:10px;
+    }
+
+    th,td{
+      padding:10px;
+      border-bottom:1px solid #edf0ff;
+      text-align:left;
+    }
+
+    th{
+      font-size:13px;
+      color:var(--muted);
+      text-transform:uppercase;
+    }
+
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <h1>Scheduled Lectures</h1>
+  <div class="meta">Auto-detected ongoing / upcoming / completed lectures</div>
+
+  <!-- ONGOING + UPCOMING SECTION -->
+  <div class="card">
+    <h2 style="margin-top:0">Today's Lectures</h2>
+
+    <div id="todayList">
+      <!-- dynamically filled -->
+    </div>
+  </div>
+
+
+  <!-- ALL LECTURES SECTION -->
+  <div class="card">
+    <h2 style="margin-top:0">All Scheduled Lectures</h2>
+
+    <table id="allLecturesTable">
+      <thead>
+      <tr>
+        <th>Course</th>
+        <th>Section</th>
+        <th>Teacher</th>
+        <th>Room</th>
+        <th>Date</th>
+        <th>Time</th>
+        <th>Status</th>
+      </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+
+  </div>
+
+</div>
+
+
+<script>
+// SAMPLE scheduled lectures (normally from backend)
+const lectures = [
+  { course:'Data Structures', section:'CSE-A', teacher:'Dr. Verma', room:'CSE-101', date:today(), start:'09:00', duration:60 },
+  { course:'OOPS', section:'CSE-B', teacher:'Prof. R. Kumar', room:'CSE-202', date:today(), start:'11:00', duration:60 },
+  { course:'DBMS', section:'CSE-A', teacher:'Dr. Gupta', room:'CSE-103', date:today(), start:'14:00', duration:90 },
+  { course:'AI Basics', section:'CSE-A', teacher:'Dr. Kiran', room:'CSE-201', date:nextDay(), start:'10:00', duration:60 }
+];
+
+// Utility
+function today(){ return new Date().toISOString().slice(0,10); }
+function nextDay(){
+  const d = new Date(); d.setDate(d.getDate()+1);
+  return d.toISOString().slice(0,10);
+}
+
+function getStatus(lec){
+  const now = new Date();
+  const start = new Date(lec.date + "T" + lec.start);
+  const end = new Date(start.getTime() + lec.duration*60000);
+
+  if(now >= start && now <= end) return 'ongoing';
+  if(now < start) return 'upcoming';
+  return 'completed';
+}
+
+function renderToday(){
+  const list = document.getElementById('todayList');
+  list.innerHTML='';
+
+  const todays = lectures.filter(l => l.date === today());
+  if(!todays.length){
+    list.innerHTML = `<div class='meta'>No lectures scheduled today</div>`;
+    return;
+  }
+
+  todays.forEach(lec=>{
+    const status = getStatus(lec);
+    list.innerHTML += `
+      <div class="lecture ${status}">
+        <div class="info">
+          <span class="status">${status.toUpperCase()}</span>
+          <div class="title">${lec.course} (${lec.section})</div>
+          <div class="meta">${lec.teacher} • Room: ${lec.room}</div>
+          <div class="meta">Time: ${lec.start} (${lec.duration} min)</div>
+        </div>
+
+        <div>
+          <button onclick="openDashboard('${lec.course}', '${lec.section}', '${lec.room}')">
+            Open Dashboard
+          </button>
+        </div>
+      </div>
+    `;
+  });
+}
+
+function renderAll(){
+  const tbody = document.querySelector('#allLecturesTable tbody');
+  tbody.innerHTML='';
+
+  lectures.forEach(lec=>{
+    const status = getStatus(lec).toUpperCase();
+
+    tbody.innerHTML += `
+      <tr>
+        <td>${lec.course}</td>
+        <td>${lec.section}</td>
+        <td>${lec.teacher}</td>
+        <td>${lec.room}</td>
+        <td>${lec.date}</td>
+        <td>${lec.start}</td>
+        <td>${status}</td>
+      </tr>
+    `;
+  });
+}
+
+function openDashboard(course, section, room){
+  alert(`Open dashboard for ${course} (${section}) - Room ${room}`);
+  // In real system → window.location.href = `/dashboard?room=${room}`;
+}
+
+renderToday();
+renderAll();
+</script>
+
+</body>
+</html>
